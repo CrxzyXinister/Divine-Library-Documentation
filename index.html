@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DivineUI — Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+/* ─── RESET & VARS ─── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070a;
+  --surface:#0d0d12;
+  --surface2:#12121a;
+  --border:#1e1e2e;
+  --primary:#dc143c;
+  --primary-light:#ff3c5a;
+  --primary-dark:#96001a;
+  --primary-glow:rgba(220,20,60,.18);
+  --text:#eeeef5;
+  --muted:#6b6b80;
+  --success:#22c55e;
+  --warning:#f59e0b;
+  --info:#38bdf8;
+  --code-bg:#090912;
+  --radius:10px;
+  --sidebar-w:260px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  overflow-x:hidden;
+}
+
+/* ─── ANIMATED BG ─── */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 20%, rgba(220,20,60,.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 90% 80%, rgba(220,20,60,.04) 0%, transparent 60%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:var(--sidebar-w);
+  min-width:var(--sidebar-w);
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  height:100vh;
+  position:sticky;
+  top:0;
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  z-index:50;
+  scrollbar-width:thin;
+  scrollbar-color:var(--border) transparent;
+}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.sidebar-header{
+  padding:28px 24px 20px;
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:6px;
+}
+.logo-icon{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;color:#fff;
+  box-shadow:0 0 20px var(--primary-glow);
+  flex-shrink:0;
+}
+.logo-text{
+  font-size:20px;font-weight:800;letter-spacing:-0.5px;
+  background:linear-gradient(135deg,var(--primary-light),#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo-sub{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--muted);letter-spacing:2px;
+}
+.version-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(220,20,60,.12);
+  border:1px solid rgba(220,20,60,.25);
+  color:var(--primary-light);
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;font-weight:700;letter-spacing:1px;
+  padding:3px 8px;border-radius:20px;margin-top:8px;
+}
+.version-badge::before{content:'●';font-size:7px;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.nav-group{padding:16px 12px 4px}
+.nav-group-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;font-weight:700;letter-spacing:3px;
+  color:var(--muted);text-transform:uppercase;
+  padding:0 10px;margin-bottom:6px;
+}
+.nav-link{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:7px;
+  font-size:13px;font-weight:600;color:var(--muted);
+  text-decoration:none;cursor:pointer;
+  border:1px solid transparent;
+  transition:all .18s;position:relative;
+}
+.nav-link:hover{color:var(--text);background:var(--surface2);}
+.nav-link.active{
+  color:var(--text);
+  background:rgba(220,20,60,.1);
+  border-color:rgba(220,20,60,.2);
+}
+.nav-link.active::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:16px;background:var(--primary);border-radius:2px;
+}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0}
+.nav-link.active .nav-dot,.nav-link:hover .nav-dot{background:var(--primary-light)}
+
+/* ─── MAIN ─── */
+.main{flex:1;overflow-y:auto;position:relative;z-index:1;}
+
+/* ─── HERO ─── */
+.hero{
+  padding:72px 64px 56px;
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;right:-100px;top:-100px;
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(220,20,60,.08),transparent 70%);
+  pointer-events:none;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(220,20,60,.1);border:1px solid rgba(220,20,60,.2);
+  color:var(--primary-light);font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:700;letter-spacing:1px;
+  padding:4px 12px;border-radius:20px;margin-bottom:20px;
+}
+.hero h1{
+  font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1.05;
+  margin-bottom:16px;
+}
+.hero h1 span{
+  background:linear-gradient(135deg,var(--primary-light) 0%,#fff 45%,var(--primary-dark) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero p{font-size:16px;color:var(--muted);max-width:540px;line-height:1.7;margin-bottom:32px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 22px;border-radius:8px;font-family:'Syne',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;
+  text-decoration:none;border:none;transition:all .18s;letter-spacing:.3px;
+}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 0 24px rgba(220,20,60,.3)}
+.btn-primary:hover{background:var(--primary-light);box-shadow:0 0 32px rgba(220,20,60,.5);transform:translateY(-1px)}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary-light)}
+
+/* ─── CONTENT ─── */
+.content{padding:52px 64px;max-width:900px;}
+
+/* ─── SECTION ─── */
+.section{margin-bottom:72px;scroll-margin-top:24px;}
+.section-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;font-weight:700;letter-spacing:3px;
+  color:var(--primary);text-transform:uppercase;margin-bottom:8px;
+}
+.section-title{
+  font-size:28px;font-weight:800;letter-spacing:-0.8px;
+  margin-bottom:10px;display:flex;align-items:center;gap:12px;
+}
+.section-title::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(to right,var(--border),transparent);
+}
+.section-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:28px;max-width:620px;}
+
+/* ─── CODE BLOCK ─── */
+.code-wrap{
+  background:var(--code-bg);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;margin-bottom:20px;position:relative;
+}
+.code-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+.code-dots{display:flex;gap:6px;}
+.code-dots span{width:10px;height:10px;border-radius:50%;}
+.code-dots span:nth-child(1){background:#ff5f57}
+.code-dots span:nth-child(2){background:#febc2e}
+.code-dots span:nth-child(3){background:#28c840}
+.code-lang{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--muted);letter-spacing:1px;
+}
+.copy-btn{
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--muted);font-family:'JetBrains Mono',monospace;
+  font-size:10px;padding:4px 10px;border-radius:5px;
+  cursor:pointer;transition:all .16s;letter-spacing:.5px;
+}
+.copy-btn:hover{color:var(--primary-light);border-color:var(--primary);}
+.copy-btn.copied{color:var(--success);border-color:var(--success);}
+pre{
+  font-family:'JetBrains Mono',monospace;font-size:12.5px;
+  line-height:1.75;padding:20px 24px;overflow-x:auto;
+  color:#c8d4e8;
+}
+pre::-webkit-scrollbar{height:4px}
+pre::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* syntax */
+.kw{color:#ff6b8a;font-weight:700}
+.fn{color:#7dcfff}
+.str{color:#9ece6a}
+.num{color:#ff9e64}
+.cm{color:#565f89;font-style:italic}
+.prop{color:#e0af68}
+.op{color:#89ddff}
+.type{color:#bb9af7}
+
+/* ─── PARAM TABLE ─── */
+.param-table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;}
+.param-table th{
+  text-align:left;padding:10px 14px;
+  background:var(--surface2);color:var(--muted);
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;
+  border-bottom:1px solid var(--border);
+}
+.param-table th:first-child{border-radius:var(--radius) 0 0 0;}
+.param-table th:last-child{border-radius:0 var(--radius) 0 0;}
+.param-table td{
+  padding:10px 14px;border-bottom:1px solid rgba(30,30,46,.6);
+  vertical-align:top;line-height:1.5;color:var(--muted);
+}
+.param-table tr:last-child td{border-bottom:none}
+.param-table tr:hover td{background:rgba(255,255,255,.015)}
+.param-name{font-family:'JetBrains Mono',monospace;color:var(--primary-light);font-size:12px}
+.param-type{font-family:'JetBrains Mono',monospace;color:var(--info);font-size:11px}
+.param-default{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:11px}
+
+/* ─── CALLOUT ─── */
+.callout{
+  display:flex;gap:12px;padding:14px 18px;
+  border-radius:var(--radius);border-left:3px solid;
+  margin-bottom:20px;font-size:13px;line-height:1.6;
+}
+.callout-success{background:rgba(34,197,94,.07);border-color:var(--success);color:#86efac}
+.callout-warning{background:rgba(245,158,11,.07);border-color:var(--warning);color:#fcd34d}
+.callout-info   {background:rgba(56,189,248,.07);border-color:var(--info);   color:#7dd3fc}
+.callout-error  {background:rgba(220,20,60,.07); border-color:var(--primary);color:#fca5a5}
+.callout-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+
+/* ─── COMPONENT CARD ─── */
+.comp-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;margin-bottom:16px;
+}
+.comp-card-header{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface2);
+}
+.comp-card-icon{
+  width:28px;height:28px;border-radius:6px;
+  background:rgba(220,20,60,.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;
+}
+.comp-card-title{font-size:14px;font-weight:700;letter-spacing:-.2px}
+.comp-card-sub{font-size:11px;color:var(--muted);margin-left:auto;font-family:'JetBrains Mono',monospace}
+.comp-card-body{padding:18px}
+
+/* ─── BADGE ─── */
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:20px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.5px;
+}
+.badge-red{background:rgba(220,20,60,.15);color:var(--primary-light);border:1px solid rgba(220,20,60,.2)}
+.badge-blue{background:rgba(56,189,248,.1);color:var(--info);border:1px solid rgba(56,189,248,.2)}
+.badge-green{background:rgba(34,197,94,.1);color:var(--success);border:1px solid rgba(34,197,94,.2)}
+.badge-yellow{background:rgba(245,158,11,.1);color:var(--warning);border:1px solid rgba(245,158,11,.2)}
+
+/* ─── FLOW DIAGRAM ─── */
+.flow{
+  display:flex;align-items:center;gap:0;
+  flex-wrap:wrap;margin:20px 0;
+}
+.flow-step{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:10px 16px;font-size:12px;font-weight:700;
+  display:flex;align-items:center;gap:8px;
+}
+.flow-step-num{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--primary);color:#fff;font-size:10px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.flow-arrow{
+  padding:0 10px;color:var(--muted);font-size:18px;flex-shrink:0;
+}
+
+/* ─── GRID ─── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+
+/* ─── MINI DEMO ─── */
+.demo-box{
+  background:var(--code-bg);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  margin-bottom:16px;
+}
+
+/* Demo components */
+.d-toggle{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(24,24,30,.8);border:1px solid var(--border);
+  border-radius:7px;padding:10px 14px;min-width:200px;cursor:pointer;
+}
+.d-toggle-label{flex:1;font-size:13px;font-weight:600}
+.d-switch{
+  width:38px;height:21px;border-radius:12px;
+  background:var(--surface2);position:relative;cursor:pointer;
+  transition:background .2s;flex-shrink:0;border:none;
+}
+.d-switch.on{background:var(--primary)}
+.d-switch::after{
+  content:'';position:absolute;width:15px;height:15px;
+  background:#fff;border-radius:50%;top:3px;left:3px;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1);
+}
+.d-switch.on::after{transform:translateX(17px)}
+.d-btn{
+  background:rgba(24,24,30,.8);border:1px solid var(--border);
+  border-radius:7px;padding:10px 18px;font-family:'Syne',sans-serif;
+  font-size:13px;font-weight:700;color:var(--text);cursor:pointer;
+  transition:all .16s;
+}
+.d-btn:hover{border-color:var(--primary);color:var(--primary-light);background:rgba(220,20,60,.06)}
+.d-btn.primary{background:var(--primary);border-color:var(--primary-dark);color:#fff}
+.d-btn.primary:hover{background:var(--primary-light)}
+.d-slider-wrap{min-width:220px}
+.d-slider-label{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.d-track{height:5px;background:var(--surface2);border-radius:3px;position:relative;cursor:pointer}
+.d-fill{height:100%;background:var(--primary);border-radius:3px;width:55%}
+.d-thumb{
+  width:13px;height:13px;background:#fff;border-radius:50%;
+  position:absolute;top:50%;left:55%;transform:translate(-50%,-50%);
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+.d-notif{
+  background:var(--surface2);border:1px solid var(--border);
+  border-left:3px solid var(--success);border-radius:8px;
+  padding:10px 14px;font-size:12px;min-width:220px;
+}
+.d-notif-title{font-weight:700;margin-bottom:2px;color:var(--text)}
+.d-notif-sub{color:var(--muted);font-size:11px}
+
+/* ─── FOOTER ─── */
+.footer{
+  border-top:1px solid var(--border);
+  padding:32px 64px;margin-top:24px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;
+}
+.footer-text{font-size:12px;color:var(--muted)}
+.footer-text a{color:var(--primary-light);text-decoration:none}
+.footer-text a:hover{text-decoration:underline}
+
+/* ─── SCROLLBAR ─── */
+.main::-webkit-scrollbar{width:5px}
+.main::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ─── ACTIVE NAV ON SCROLL ─── */
+.highlight-row{background:rgba(220,20,60,.03)!important}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">D</div>
+      <span class="logo-text">DivineUI</span>
+    </div>
+    <div class="logo-sub">ROBLOX UI LIBRARY</div>
+    <div class="version-badge">V1 BETA</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Getting Started</div>
+    <a class="nav-link active" href="#intro" onclick="setActive(this)">
+      <span class="nav-dot"></span> Introduction
+    </a>
+    <a class="nav-link" href="#install" onclick="setActive(this)">
+      <span class="nav-dot"></span> Installation
+    </a>
+    <a class="nav-link" href="#flow" onclick="setActive(this)">
+      <span class="nav-dot"></span> Init Flow
+    </a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Core API</div>
+    <a class="nav-link" href="#key-system" onclick="setActive(this)">
+      <span class="nav-dot"></span> Key System
+    </a>
+    <a class="nav-link" href="#loading" onclick="setActive(this)">
+      <span class="nav-dot"></span> Loading Screen
+    </a>
+    <a class="nav-link" href="#window" onclick="setActive(this)">
+      <span class="nav-dot"></span> Window
+    </a>
+    <a class="nav-link" href="#tabs" onclick="setActive(this)">
+      <span class="nav-dot"></span> Tabs
+    </a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Components</div>
+    <a class="nav-link" href="#toggle" onclick="setActive(this)">
+      <span class="nav-dot"></span> Toggle
+    </a>
+    <a class="nav-link" href="#slider" onclick="setActive(this)">
+      <span class="nav-dot"></span> Slider
+    </a>
+    <a class="nav-link" href="#button" onclick="setActive(this)">
+      <span class="nav-dot"></span> Button
+    </a>
+    <a class="nav-link" href="#dropdown" onclick="setActive(this)">
+      <span class="nav-dot"></span> Dropdown
+    </a>
+    <a class="nav-link" href="#paragraph" onclick="setActive(this)">
+      <span class="nav-dot"></span> Paragraph
+    </a>
+    <a class="nav-link" href="#section" onclick="setActive(this)">
+      <span class="nav-dot"></span> Section
+    </a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Extras</div>
+    <a class="nav-link" href="#notify" onclick="setActive(this)">
+      <span class="nav-dot"></span> Notifications
+    </a>
+    <a class="nav-link" href="#tags" onclick="setActive(this)">
+      <span class="nav-dot"></span> Tags
+    </a>
+    <a class="nav-link" href="#themes" onclick="setActive(this)">
+      <span class="nav-dot"></span> Themes
+    </a>
+    <a class="nav-link" href="#icons" onclick="setActive(this)">
+      <span class="nav-dot"></span> Icons
+    </a>
+    <a class="nav-link" href="#profile" onclick="setActive(this)">
+      <span class="nav-dot"></span> ShowProfile
+    </a>
+  </div>
+</nav>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">📖 Documentation</div>
+    <h1><span>DivineUI</span><br/>UI Library</h1>
+    <p>A feature-rich, themeable Roblox UI library with a Key System, Loading Screen, Notifications, and a clean table-config API. Built for executors.</p>
+    <div class="hero-btns">
+      <a class="btn btn-primary" href="https://github.com/CrxzyXinister/Zyphrot-UI-Library" target="_blank">⭐ GitHub</a>
+      <a class="btn btn-ghost" href="#install">Get Started →</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ─── INTRO ─── -->
+    <section class="section" id="intro">
+      <div class="section-eyebrow">Overview</div>
+      <h2 class="section-title">Introduction</h2>
+      <p class="section-desc">DivineUI is a self-contained Lua script for Roblox executors. Everything — the library, Key System, Loading Screen, and example hub — is in a single file. No external dependencies.</p>
+
+      <div class="grid2">
+        <div class="comp-card">
+          <div class="comp-card-header">
+            <div class="comp-card-icon">🔑</div>
+            <span class="comp-card-title">Key System</span>
+          </div>
+          <div class="comp-card-body" style="font-size:13px;color:var(--muted);line-height:1.6">
+            3-attempt gate with kick on failure. Animated wrong-key shake. Enter key support.
+          </div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-card-header">
+            <div class="comp-card-icon">⏳</div>
+            <span class="comp-card-title">Loading Screen</span>
+          </div>
+          <div class="comp-card-body" style="font-size:13px;color:var(--muted);line-height:1.6">
+            Animated progress bar, percentage counter, step labels. Fades out when done.
+          </div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-card-header">
+            <div class="comp-card-icon">🎨</div>
+            <span class="comp-card-title">Themes</span>
+          </div>
+          <div class="comp-card-body" style="font-size:13px;color:var(--muted);line-height:1.6">
+            4 built-in colour themes + Rainbow mode. All elements recolour live via UpdateTheme().
+          </div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-card-header">
+            <div class="comp-card-icon">📱</div>
+            <span class="comp-card-title">Mobile Ready</span>
+          </div>
+          <div class="comp-card-body" style="font-size:13px;color:var(--muted);line-height:1.6">
+            Scale factor <code style="font-family:'JetBrains Mono',monospace;color:var(--primary-light)">s</code> auto-detected. Touch drag, touch slider all supported.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── INSTALL ─── -->
+    <section class="section" id="install">
+      <div class="section-eyebrow">Setup</div>
+      <h2 class="section-title">Installation</h2>
+      <p class="section-desc">DivineUI is a single-file script. Paste it directly into your executor, or host it and load via <code style="font-family:'JetBrains Mono',monospace;color:var(--primary-light)">loadstring</code>.</p>
+
+      <div class="callout callout-warning">
+        <span class="callout-icon">⚠️</span>
+        <div>DivineUI uses <strong>game:HttpGet</strong> — the executor-specific method. It will <strong>not</strong> work in Roblox Studio without modification.</div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA — Executor</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="cm">-- Paste the full DivineUI.lua content directly,</span>
+<span class="cm">-- OR load from GitHub raw URL:</span>
+<span class="kw">local</span> <span class="fn">DivineUI</span> <span class="op">=</span> <span class="fn">loadstring</span>(game:<span class="fn">HttpGet</span>(
+    <span class="str">"https://raw.githubusercontent.com/YOUR_NAME/DivineUI/main/DivineUI.lua"</span>
+))()</pre>
+      </div>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">💡</span>
+        <div>If you paste the file directly into your executor, <strong>remove</strong> the <code style="font-family:'JetBrains Mono',monospace">loadstring</code> line at the top — the library is already loaded.</div>
+      </div>
+    </section>
+
+    <!-- ─── FLOW ─── -->
+    <section class="section" id="flow">
+      <div class="section-eyebrow">Architecture</div>
+      <h2 class="section-title">Initialisation Flow</h2>
+      <p class="section-desc">DivineUI always runs in this order. Each step is a gate — the next step only runs if the previous one succeeds.</p>
+
+      <div class="flow">
+        <div class="flow-step"><span class="flow-step-num">1</span> Key System</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="flow-step-num">2</span> Loading Screen</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="flow-step-num">3</span> Window Builds</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="flow-step-num">4</span> Notification</div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA — Full Init Pattern</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="fn">ShowKeySystem</span>({ <span class="prop">Valid_Key</span> <span class="op">=</span> <span class="str">"DivineBeta"</span>, ... }, <span class="kw">function</span>()
+    <span class="fn">ShowLoadingScreen</span>({ ... }, <span class="kw">function</span>()
+        <span class="kw">local</span> <span class="fn">Window</span> <span class="op">=</span> DivineUI.<span class="fn">new</span>({ ... })
+        <span class="kw">local</span> <span class="fn">Tab</span> <span class="op">=</span> Window:<span class="fn">Tab</span>({ <span class="prop">Title</span> <span class="op">=</span> <span class="str">"Home"</span> })
+        Tab:<span class="fn">Toggle</span>({ ... })
+        <span class="fn">Notify</span>({ <span class="prop">Title</span> <span class="op">=</span> <span class="str">"Loaded!"</span>, <span class="prop">Type</span> <span class="op">=</span> <span class="str">"Success"</span> })
+    <span class="kw">end</span>)
+<span class="kw">end</span>)</pre>
+      </div>
+    </section>
+
+    <!-- ─── KEY SYSTEM ─── -->
+    <section class="section" id="key-system">
+      <div class="section-eyebrow">Core API</div>
+      <h2 class="section-title">Key System</h2>
+      <p class="section-desc">Shows a modal input screen before anything else. The user has a configurable number of attempts. On final failure they are kicked with a message.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="fn">ShowKeySystem</span>({
+    <span class="prop">Title</span>           <span class="op">=</span> <span class="str">"Divine Hub | Key-System"</span>,
+    <span class="prop">Content</span>         <span class="op">=</span> <span class="str">"Thank you for using Divine Hub!"</span>,
+    <span class="prop">Valid_Key</span>       <span class="op">=</span> <span class="str">"DivineBeta"</span>,
+    <span class="prop">Attempts</span>        <span class="op">=</span> <span class="str">"3"</span>,
+    <span class="prop">KickOnThirdFail</span> <span class="op">=</span> <span class="kw">true</span>,
+}, <span class="kw">function</span>()
+    <span class="cm">-- runs only if the correct key is entered</span>
+    buildWindow()
+<span class="kw">end</span>)</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Key System"</td><td>Title shown on the key card.</td></tr>
+          <tr><td class="param-name">Content</td><td class="param-type">string</td><td class="param-default">"Enter your key."</td><td>Subtitle / instruction text.</td></tr>
+          <tr><td class="param-name">Valid_Key</td><td class="param-type">string</td><td class="param-default">""</td><td>The correct key. Must match exactly (case-sensitive).</td></tr>
+          <tr><td class="param-name">Attempts</td><td class="param-type">string</td><td class="param-default">"3"</td><td>Max wrong attempts before kick. Passed as string.</td></tr>
+          <tr><td class="param-name">KickOnThirdFail</td><td class="param-type">boolean</td><td class="param-default">true</td><td>If true, kicks with the message <em>"You have put the key wrong for 3 times."</em></td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">💡</span>
+        <div>The user can also press <strong>Enter</strong> inside the input box to submit the key — no need to click the button.</div>
+      </div>
+    </section>
+
+    <!-- ─── LOADING ─── -->
+    <section class="section" id="loading">
+      <div class="section-eyebrow">Core API</div>
+      <h2 class="section-title">Loading Screen</h2>
+      <p class="section-desc">Animated intro with a progress bar and percentage. Runs 4 internal steps then fades out and calls your callback.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="fn">ShowLoadingScreen</span>({
+    <span class="prop">Title</span>       <span class="op">=</span> <span class="str">"Loading Divine Hub..."</span>,
+    <span class="prop">Content</span>     <span class="op">=</span> <span class="str">"Please wait..."</span>,
+    <span class="prop">ProgressBar</span> <span class="op">=</span> <span class="kw">true</span>,
+    <span class="prop">Percentage</span>  <span class="op">=</span> <span class="kw">true</span>,
+}, <span class="kw">function</span>()
+    <span class="cm">-- called after the loading animation completes</span>
+<span class="kw">end</span>)</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Loading..."</td><td>Large heading shown on the card.</td></tr>
+          <tr><td class="param-name">Content</td><td class="param-type">string</td><td class="param-default">"Please wait..."</td><td>Subtitle text.</td></tr>
+          <tr><td class="param-name">ProgressBar</td><td class="param-type">boolean</td><td class="param-default">true</td><td>Show the animated progress bar.</td></tr>
+          <tr><td class="param-name">Percentage</td><td class="param-type">boolean</td><td class="param-default">true</td><td>Show a percentage label above the bar.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ─── WINDOW ─── -->
+    <section class="section" id="window">
+      <div class="section-eyebrow">Core API</div>
+      <h2 class="section-title">Window</h2>
+      <p class="section-desc">Creates the main hub window, sidebar, floating toggle button, and background effect. Returns a Window object used to add tabs.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="kw">local</span> <span class="fn">Window</span> <span class="op">=</span> DivineUI.<span class="fn">new</span>({
+    <span class="prop">Title</span>           <span class="op">=</span> <span class="str">"Divine Hub"</span>,
+    <span class="prop">Author</span>          <span class="op">=</span> <span class="str">"CrxzyXinister"</span>,
+    <span class="prop">Icon</span>            <span class="op">=</span> <span class="str">"rbxassetid://123456789"</span>,  <span class="cm">-- shown in sidebar + floating btn</span>
+    <span class="prop">TheDesignThing</span>  <span class="op">=</span> <span class="str">"Stars"</span>,                  <span class="cm">-- background effect</span>
+    <span class="prop">Theme</span>           <span class="op">=</span> <span class="str">"Crimson Red"</span>,
+    <span class="prop">Tags</span> <span class="op">=</span> {
+        { <span class="prop">Title</span> <span class="op">=</span> <span class="str">"V1 - Beta"</span>, <span class="prop">Type</span> <span class="op">=</span> <span class="str">"Star"</span>   },
+        { <span class="prop">Title</span> <span class="op">=</span> <span class="str">"GitHub"</span>,    <span class="prop">Type</span> <span class="op">=</span> <span class="str">"GitHub"</span> },
+    },
+    <span class="prop">ShowProfile</span> <span class="op">=</span> {
+        <span class="prop">Enabled</span>   <span class="op">=</span> <span class="kw">true</span>,
+        <span class="prop">Anonymous</span> <span class="op">=</span> <span class="kw">false</span>,   <span class="cm">-- true = hide avatar + show "Anonymous"</span>
+    },
+})</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Divine Hub"</td><td>Shown in the sidebar logo.</td></tr>
+          <tr><td class="param-name">Author</td><td class="param-type">string</td><td class="param-default">""</td><td>Shown in the profile strip as "by Author".</td></tr>
+          <tr><td class="param-name">Icon</td><td class="param-type">string</td><td class="param-default">""</td><td>rbxassetid for the sidebar logo and floating button image. Falls back to "D" text if empty.</td></tr>
+          <tr><td class="param-name">TheDesignThing</td><td class="param-type">string</td><td class="param-default">"Stars"</td><td>Background particle effect. See <a href="#themes" style="color:var(--primary-light)">Themes</a>.</td></tr>
+          <tr><td class="param-name">Theme</td><td class="param-type">string</td><td class="param-default">"Crimson Red"</td><td>Colour theme name. See <a href="#themes" style="color:var(--primary-light)">Themes</a>.</td></tr>
+          <tr><td class="param-name">Tags</td><td class="param-type">table[]</td><td class="param-default">{}</td><td>Array of tag badges shown below the logo. Each has Title and Type.</td></tr>
+          <tr><td class="param-name">ShowProfile</td><td class="param-type">table</td><td class="param-default">{ Enabled=true }</td><td>Controls the bottom-of-sidebar profile strip.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="font-size:15px;font-weight:700;margin:24px 0 10px">Window Methods</h3>
+      <table class="param-table">
+        <thead><tr><th>Method</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Window:Tab(config)</td><td>Creates a new sidebar tab. Returns a Tab object.</td></tr>
+          <tr><td class="param-name">Window:SetTheme(name)</td><td>Switches the active colour theme at runtime.</td></tr>
+          <tr><td class="param-name">Window:SetBackground(name)</td><td>Changes the background particle effect at runtime.</td></tr>
+          <tr><td class="param-name">Window:Destroy()</td><td>Destroys the entire ScreenGui.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-success">
+        <span class="callout-icon">✅</span>
+        <div>The floating <strong>"D" button</strong> is fully draggable. Press <strong>[U]</strong> or click it to hide/show the main window.</div>
+      </div>
+    </section>
+
+    <!-- ─── TABS ─── -->
+    <section class="section" id="tabs">
+      <div class="section-eyebrow">Core API</div>
+      <h2 class="section-title">Tabs</h2>
+      <p class="section-desc">Tabs appear as buttons in the sidebar. The first tab is selected automatically. Switching animates a slide-in from the right.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="kw">local</span> <span class="fn">Home</span> <span class="op">=</span> Window:<span class="fn">Tab</span>({
+    <span class="prop">Title</span>   <span class="op">=</span> <span class="str">"Home"</span>,
+    <span class="prop">Icon</span>    <span class="op">=</span> <span class="str">"home"</span>,    <span class="cm">-- lucide icon name (see Icons section)</span>
+})</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Tab N"</td><td>Label shown on the sidebar button.</td></tr>
+          <tr><td class="param-name">Icon</td><td class="param-type">string</td><td class="param-default">""</td><td>Icon name from the Icons map. Optional.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ─── TOGGLE ─── -->
+    <section class="section" id="toggle">
+      <div class="section-eyebrow">Components</div>
+      <h2 class="section-title">Toggle</h2>
+      <p class="section-desc">A toggle row. Supports two visual styles — a sliding <strong>Switch</strong> (default) or a tick <strong>Box</strong>.</p>
+
+      <div class="demo-box">
+        <div class="d-toggle" onclick="this.querySelector('.d-switch').classList.toggle('on')">
+          <span class="d-toggle-label">Speed Boost</span>
+          <button class="d-switch on"></button>
+        </div>
+        <div class="d-toggle" onclick="this.querySelector('.d-switch').classList.toggle('on')">
+          <span class="d-toggle-label">Infinite Ammo</span>
+          <button class="d-switch"></button>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="kw">local</span> <span class="fn">setSpeedVis</span> <span class="op">=</span> Tab:<span class="fn">Toggle</span>({
+    <span class="prop">Title</span>   <span class="op">=</span> <span class="str">"Speed Boost"</span>,
+    <span class="prop">Icon</span>    <span class="op">=</span> <span class="str">"zap"</span>,
+    <span class="prop">Type</span>    <span class="op">=</span> <span class="str">"Switch"</span>,   <span class="cm">-- "Switch" (default) or "Box"</span>
+    <span class="prop">Default</span> <span class="op">=</span> <span class="kw">false</span>,
+    <span class="prop">Logic</span>   <span class="op">=</span> <span class="kw">function</span>(state)
+        <span class="cm">-- state = true / false</span>
+        <span class="kw">if</span> state <span class="kw">then</span> startSpeed() <span class="kw">else</span> stopSpeed() <span class="kw">end</span>
+    <span class="kw">end</span>,
+})
+
+<span class="cm">-- Drive the toggle externally (e.g. from a keybind):</span>
+<span class="fn">setSpeedVis</span>(<span class="kw">true</span>)              <span class="cm">-- turn on, fires Logic</span>
+<span class="fn">setSpeedVis</span>(<span class="kw">false</span>, <span class="kw">true</span>)       <span class="cm">-- turn off, skip Logic callback</span></pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Toggle"</td><td>Row label.</td></tr>
+          <tr><td class="param-name">Icon</td><td class="param-type">string</td><td class="param-default">""</td><td>Icon name. Optional.</td></tr>
+          <tr><td class="param-name">Type</td><td class="param-type">string</td><td class="param-default">"Switch"</td><td><code style="font-family:'JetBrains Mono',monospace">"Switch"</code> — animated pill toggle. <code style="font-family:'JetBrains Mono',monospace">"Box"</code> — checkbox with tick.</td></tr>
+          <tr><td class="param-name">Default</td><td class="param-type">boolean</td><td class="param-default">false</td><td>Initial state.</td></tr>
+          <tr><td class="param-name">Logic</td><td class="param-type">function(state)</td><td class="param-default">nil</td><td>Called with the new boolean state whenever toggled.</td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px"><strong style="color:var(--text)">Returns:</strong> <code style="font-family:'JetBrains Mono',monospace;color:var(--primary-light)">setVisual(state, skipCallback?)</code> — call to programmatically change state and update visuals.</p>
+    </section>
+
+    <!-- ─── SLIDER ─── -->
+    <section class="section" id="slider">
+      <div class="section-eyebrow">Components</div>
+      <h2 class="section-title">Slider</h2>
+      <p class="section-desc">A draggable range slider with a live-editable value box. Drag fires the callback continuously. Typing in the box and pressing Enter also fires it.</p>
+
+      <div class="demo-box">
+        <div class="d-slider-wrap">
+          <div class="d-slider-label"><span>Walk Speed</span><span style="color:var(--primary-light)">80</span></div>
+          <div class="d-track">
+            <div class="d-fill" style="width:40%"></div>
+            <div class="d-thumb" style="left:40%"></div>
+          </div>
+        </div>
+        <div class="d-slider-wrap">
+          <div class="d-slider-label"><span>Gravity</span><span style="color:var(--primary-light)">196</span></div>
+          <div class="d-track">
+            <div class="d-fill" style="width:70%"></div>
+            <div class="d-thumb" style="left:70%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-success">
+        <span class="callout-icon">✅</span>
+        <div><strong>Fixed in v1:</strong> Slider drag now uses <code style="font-family:'JetBrains Mono',monospace">UserInputService.InputChanged</code> globally, so dragging fast or moving the mouse off the thumb still works correctly.</div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="kw">local</span> <span class="fn">setSpeed</span> <span class="op">=</span> Tab:<span class="fn">Slider</span>({
+    <span class="prop">Title</span>   <span class="op">=</span> <span class="str">"Walk Speed"</span>,
+    <span class="prop">Min</span>     <span class="op">=</span> <span class="str">"16"</span>,
+    <span class="prop">Max</span>     <span class="op">=</span> <span class="str">"350"</span>,
+    <span class="prop">Default</span> <span class="op">=</span> <span class="num">16</span>,
+    <span class="prop">Float</span>   <span class="op">=</span> <span class="kw">false</span>,       <span class="cm">-- true = 2 decimal places</span>
+    <span class="prop">Logic</span>   <span class="op">=</span> <span class="kw">function</span>(val)
+        Humanoid.WalkSpeed <span class="op">=</span> val
+    <span class="kw">end</span>,
+})
+
+<span class="cm">-- Set slider value externally:</span>
+<span class="fn">setSpeed</span>(<span class="num">100</span>)</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Slider"</td><td>Row label.</td></tr>
+          <tr><td class="param-name">Min</td><td class="param-type">string|number</td><td class="param-default">0</td><td>Minimum value.</td></tr>
+          <tr><td class="param-name">Max</td><td class="param-type">string|number</td><td class="param-default">100</td><td>Maximum value.</td></tr>
+          <tr><td class="param-name">Default</td><td class="param-type">number</td><td class="param-default">Min</td><td>Starting value.</td></tr>
+          <tr><td class="param-name">Float</td><td class="param-type">boolean</td><td class="param-default">false</td><td>If true, allows 2 decimal places. If false, rounds to integer.</td></tr>
+          <tr><td class="param-name">Logic</td><td class="param-type">function(val)</td><td class="param-default">nil</td><td>Called with the current number value while dragging or on text input.</td></tr>
+        </tbody>
+      </table>
+
+      <p style="font-size:13px;color:var(--muted)"><strong style="color:var(--text)">Returns:</strong> <code style="font-family:'JetBrains Mono',monospace;color:var(--primary-light)">setVal(number)</code> — programmatically set the slider value and update visuals.</p>
+    </section>
+
+    <!-- ─── BUTTON ─── -->
+    <section class="section" id="button">
+      <div class="section-eyebrow">Components</div>
+      <h2 class="section-title">Button</h2>
+      <p class="section-desc">A full-width clickable button with a ripple effect on click. Optionally shows a Lucide icon on the left.</p>
+
+      <div class="demo-box">
+        <button class="d-btn" onclick="this.style.opacity='0.7';setTimeout(()=>this.style.opacity='1',200)">Reload All Weapons</button>
+        <button class="d-btn primary" onclick="this.style.opacity='0.7';setTimeout(()=>this.style.opacity='1',200)">Server Hop</button>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre>Tab:<span class="fn">Button</span>({
+    <span class="prop">Title</span> <span class="op">=</span> <span class="str">"Server Hop"</span>,
+    <span class="prop">Icon</span>  <span class="op">=</span> <span class="str">"shield"</span>,
+    <span class="prop">Logic</span> <span class="op">=</span> <span class="kw">function</span>(btn)
+        <span class="cm">-- btn = the TextButton instance</span>
+        btn.Text <span class="op">=</span> <span class="str">"Hopping..."</span>
+    <span class="kw">end</span>,
+})</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Button"</td><td>Button label text.</td></tr>
+          <tr><td class="param-name">Icon</td><td class="param-type">string</td><td class="param-default">""</td><td>Optional icon name shown to the left of the text.</td></tr>
+          <tr><td class="param-name">Logic</td><td class="param-type">function(btn)</td><td class="param-default">nil</td><td>Called on click. Receives the raw TextButton instance.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ─── DROPDOWN ─── -->
+    <section class="section" id="dropdown">
+      <div class="section-eyebrow">Components</div>
+      <h2 class="section-title">Dropdown</h2>
+      <p class="section-desc">A collapsible option picker. Click the row to reveal options. Selecting an option collapses the list and fires Logic with the selected string.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre>Tab:<span class="fn">Dropdown</span>({
+    <span class="prop">Title</span>   <span class="op">=</span> <span class="str">"ESP Color"</span>,
+    <span class="prop">Icon</span>    <span class="op">=</span> <span class="str">"eye"</span>,
+    <span class="prop">Options</span> <span class="op">=</span> { <span class="str">"Red"</span>, <span class="str">"Green"</span>, <span class="str">"Blue"</span>, <span class="str">"Rainbow"</span> },
+    <span class="prop">Logic</span>   <span class="op">=</span> <span class="kw">function</span>(selected)
+        <span class="fn">print</span>(<span class="str">"Selected:"</span>, selected)
+    <span class="kw">end</span>,
+})</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td class="param-default">"Dropdown"</td><td>Row label.</td></tr>
+          <tr><td class="param-name">Icon</td><td class="param-type">string</td><td class="param-default">""</td><td>Optional icon.</td></tr>
+          <tr><td class="param-name">Options</td><td class="param-type">string[]</td><td class="param-default">{}</td><td>Array of option strings.</td></tr>
+          <tr><td class="param-name">Logic</td><td class="param-type">function(selected)</td><td class="param-default">nil</td><td>Called with the selected option string.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ─── PARAGRAPH ─── -->
+    <section class="section" id="paragraph">
+      <div class="section-eyebrow">Components</div>
+      <h2 class="section-title">Paragraph</h2>
+      <p class="section-desc">A passive text block. Auto-sizes to fit content. Use for warnings, tips, or any informational text.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre>Tab:<span class="fn">Paragraph</span>({
+    <span class="prop">Content</span> <span class="op">=</span> <span class="str">"W/A/S/D to move · Space = fly up · Left Shift = fly down"</span>,
+})</pre>
+      </div>
+    </section>
+
+    <!-- ─── SECTION ─── -->
+    <section class="section" id="section">
+      <div class="section-eyebrow">Components</div>
+      <h2 class="section-title">Section</h2>
+      <p class="section-desc">A non-interactive category header. Displayed as a tinted label to visually group related rows.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre>Tab:<span class="fn">Section</span>(<span class="str">"SPEED"</span>)
+
+Tab:<span class="fn">Toggle</span>({ <span class="prop">Title</span> <span class="op">=</span> <span class="str">"Speed Boost"</span>, ... })</pre>
+      </div>
+    </section>
+
+    <!-- ─── NOTIFY ─── -->
+    <section class="section" id="notify">
+      <div class="section-eyebrow">Extras</div>
+      <h2 class="section-title">Notifications</h2>
+      <p class="section-desc">Toast-style notifications that slide in from the right. Automatically disappear after 4 seconds.</p>
+
+      <div class="demo-box" style="flex-direction:column;align-items:flex-start">
+        <div class="d-notif" style="border-left-color:var(--success)">
+          <div class="d-notif-title">✅  Divine Hub Successfully Loaded!</div>
+          <div class="d-notif-sub">The script has safely initialized!</div>
+        </div>
+        <div class="d-notif" style="border-left-color:var(--primary-light)">
+          <div class="d-notif-title">❌  Wrong Key!</div>
+          <div class="d-notif-sub">2 attempts remaining.</div>
+        </div>
+        <div class="d-notif" style="border-left-color:var(--warning)">
+          <div class="d-notif-title">⛔  Invalid Action</div>
+          <div class="d-notif-sub">You do not have permission to do this.</div>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="fn">Notify</span>({
+    <span class="prop">Title</span>   <span class="op">=</span> <span class="str">"Divine Hub Successfully Loaded!"</span>,
+    <span class="prop">Content</span> <span class="op">=</span> <span class="str">"The script has safely initialized!"</span>,
+    <span class="prop">Type</span>    <span class="op">=</span> <span class="str">"Success"</span>,  <span class="cm">-- "Success" | "Error" | "Invalid"</span>
+})</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Title</td><td class="param-type">string</td><td>Bold heading of the notification.</td></tr>
+          <tr><td class="param-name">Content</td><td class="param-type">string</td><td>Subtitle / body text.</td></tr>
+          <tr><td class="param-name">Type</td><td class="param-type">string</td><td><span class="badge badge-green">Success ✅</span> <span class="badge badge-red">Error ❌</span> <span class="badge badge-yellow">Invalid ⛔</span> — controls accent colour and icon.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ─── TAGS ─── -->
+    <section class="section" id="tags">
+      <div class="section-eyebrow">Extras</div>
+      <h2 class="section-title">Tags</h2>
+      <p class="section-desc">Small badge labels shown below the sidebar logo. Used for version info, attribution, or status indicators.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="prop">Tags</span> <span class="op">=</span> {
+    { <span class="prop">Title</span> <span class="op">=</span> <span class="str">"V1 - Beta"</span>, <span class="prop">Type</span> <span class="op">=</span> <span class="str">"Star"</span>     },
+    { <span class="prop">Title</span> <span class="op">=</span> <span class="str">"GitHub"</span>,    <span class="prop">Type</span> <span class="op">=</span> <span class="str">"GitHub"</span>   },
+    { <span class="prop">Title</span> <span class="op">=</span> <span class="str">"Verified"</span>,  <span class="prop">Type</span> <span class="op">=</span> <span class="str">"Verified"</span> },
+},</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Type value</th><th>Icon shown</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Star</td><td>⭐</td></tr>
+          <tr><td class="param-name">Diamond</td><td>💎</td></tr>
+          <tr><td class="param-name">GitHub</td><td>◈</td></tr>
+          <tr><td class="param-name">Roblox</td><td>🔵</td></tr>
+          <tr><td class="param-name">Verified</td><td>✔</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ─── THEMES ─── -->
+    <section class="section" id="themes">
+      <div class="section-eyebrow">Extras</div>
+      <h2 class="section-title">Themes &amp; Backgrounds</h2>
+      <p class="section-desc">Set the theme in the Window config or switch it at runtime with <code style="font-family:'JetBrains Mono',monospace;color:var(--primary-light)">Window:SetTheme(name)</code>.</p>
+
+      <div class="grid2">
+        <div class="comp-card">
+          <div class="comp-card-header" style="border-left:3px solid #dc143c">
+            <span class="comp-card-title">Crimson Red</span>
+            <span class="comp-card-sub">default</span>
+          </div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-card-header" style="border-left:3px solid #ffd700">
+            <span class="comp-card-title">Cyberpunk Yellow</span>
+          </div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-card-header" style="border-left:3px solid #32ff32">
+            <span class="comp-card-title">Neon Green</span>
+          </div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-card-header" style="border-left:3px solid #8a2be2">
+            <span class="comp-card-title">Royal Purple</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-card" style="margin-bottom:20px">
+        <div class="comp-card-header" style="border-left:3px solid transparent;background:linear-gradient(90deg,#ff0000,#ff9900,#33ff00,#0099ff,#cc00ff,#ff0000) border-box">
+          <span class="comp-card-title">🌈 Rainbow</span>
+          <span class="comp-card-sub">animated</span>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA — Runtime switch</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre>Window:<span class="fn">SetTheme</span>(<span class="str">"Royal Purple"</span>)
+Window:<span class="fn">SetTheme</span>(<span class="str">"Rainbow"</span>)</pre>
+      </div>
+
+      <h3 style="font-size:15px;font-weight:700;margin:24px 0 10px">Background Effects</h3>
+      <p class="section-desc">Set via <code style="font-family:'JetBrains Mono',monospace;color:var(--primary-light)">TheDesignThing</code> in the Window config, or <code style="font-family:'JetBrains Mono',monospace;color:var(--primary-light)">Window:SetBackground(name)</code> at runtime.</p>
+
+      <table class="param-table">
+        <thead><tr><th>Name</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">"Stars"</td><td>Rising glowing dots tinted by the theme colour.</td></tr>
+          <tr><td class="param-name">"Matrix"</td><td>Falling random ASCII characters in theme colour.</td></tr>
+          <tr><td class="param-name">"Grid"</td><td>Slowly scrolling grid of lines.</td></tr>
+          <tr><td class="param-name">"None"</td><td>Clears the background completely.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ─── ICONS ─── -->
+    <section class="section" id="icons">
+      <div class="section-eyebrow">Extras</div>
+      <h2 class="section-title">Icons</h2>
+      <p class="section-desc">Icon names map to rbxassetid image IDs via the internal <code style="font-family:'JetBrains Mono',monospace;color:var(--primary-light)">Icons</code> table. Use these names in Tab, Toggle, Button, and Dropdown configs.</p>
+
+      <div class="callout callout-warning">
+        <span class="callout-icon">⚠️</span>
+        <div>The default asset IDs are placeholders. Upload your own Lucide SVG icons to Roblox and replace the IDs in the <strong>Icons</strong> table at the top of the script.</div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Available Keys</span></div>
+<pre><span class="str">"home"</span>     <span class="str">"shield"</span>   <span class="str">"eye"</span>
+<span class="str">"zap"</span>      <span class="str">"settings"</span> <span class="str">"user"</span>
+<span class="str">"sword"</span>    <span class="str">"wind"</span>     <span class="str">"star"</span>
+<span class="str">"github"</span>   <span class="str">"roblox"</span>   <span class="str">"verified"</span>
+<span class="str">"diamond"</span>  <span class="str">"player"</span>   <span class="str">"info"</span>
+<span class="str">"check"</span>    <span class="str">"x"</span>        <span class="str">"alert"</span>
+<span class="str">"key"</span>      <span class="str">"move"</span></pre>
+          </div>
+        </div>
+        <div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">Add custom icon</span><button class="copy-btn" onclick="copyCode(this)">COPY</button></div>
+<pre><span class="cm">-- At top of Icons table:</span>
+<span class="str">"myicon"</span> <span class="op">=</span> <span class="str">"rbxassetid://YOUR_ID"</span>,
+
+<span class="cm">-- Then use it:</span>
+Tab:<span class="fn">Button</span>({
+    <span class="prop">Title</span> <span class="op">=</span> <span class="str">"My Button"</span>,
+    <span class="prop">Icon</span>  <span class="op">=</span> <span class="str">"myicon"</span>,
+    ...
+})</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── PROFILE ─── -->
+    <section class="section" id="profile">
+      <div class="section-eyebrow">Extras</div>
+      <h2 class="section-title">ShowProfile</h2>
+      <p class="section-desc">Controls the player info strip at the bottom of the sidebar. Can show the player's avatar and name, or hide identity with Anonymous mode.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">LUA</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+        <pre><span class="prop">ShowProfile</span> <span class="op">=</span> {
+    <span class="prop">Enabled</span>   <span class="op">=</span> <span class="kw">true</span>,   <span class="cm">-- show the strip at all</span>
+    <span class="prop">Anonymous</span> <span class="op">=</span> <span class="kw">false</span>,  <span class="cm">-- true = blank avatar + "Anonymous" name</span>
+},</pre>
+      </div>
+
+      <table class="param-table">
+        <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">Enabled</td><td class="param-type">boolean</td><td class="param-default">true</td><td>If false, the entire profile strip is hidden.</td></tr>
+          <tr><td class="param-name">Anonymous</td><td class="param-type">boolean</td><td class="param-default">false</td><td>If true, shows a blank avatar and the name "Anonymous" instead of the real player info.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div><!-- /content -->
+
+  <div class="footer">
+    <div class="footer-text">
+      DivineUI v1 Beta · by <a href="https://github.com/CrxzyXinister" target="_blank">CrxzyXinister</a>
+    </div>
+    <div class="footer-text">
+      <a href="https://github.com/CrxzyXinister/Zyphrot-UI-Library" target="_blank">GitHub →</a>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function setActive(el) {
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'COPIED!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// Update active nav on scroll
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.nav-link');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navLinks.forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
